@@ -1,7 +1,6 @@
-<div id="header" align="center">
-  <div id="badges" >
-    <a href="https://linkedin.com/in/galfrevn">
-      <img src="https://img.shields.io/badge/LinkedIn-blue?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn Badge"/>
-    </a>
-  </div>
-</div>
+<img src="./assets/banner.svg" width="100%" alt="The ocean seen from above, rendered in ASCII characters">
+
+<p align="center">
+  <img src="./assets/jellyfish.svg" width="49%" alt="A jellyfish drifting, rendered in ASCII characters">
+  <img src="./assets/stats.svg" width="49%" alt="Live GitHub stats">
+</p>
