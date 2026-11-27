@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Usage: python3 make_stats.py stats.json pixel_font.json output.svg (STATIC=1 renders a still)"""
+"""Usage: python3 make_stats.py stats.json value_font.json label_font.json output.svg (STATIC=1 renders a still)"""
 import json
 import math
 import os
@@ -7,10 +7,11 @@ import sys
 
 from asciicells import CELL, GLYPH_FAINT, cells_svg, document, glyph_for, hx, styled, tile_colour
 
-stats_file, pixel_font_file, output_file = sys.argv[1], sys.argv[2], sys.argv[3]
+stats_file, value_font_file, label_font_file, output_file = sys.argv[1:5]
 render_still = os.environ.get("STATIC") == "1"
 stats = json.load(open(stats_file))
-pixel_font = json.load(open(pixel_font_file))
+value_font = json.load(open(value_font_file))
+label_font = json.load(open(label_font_file))
 
 CARD_WIDTH, CARD_HEIGHT = 600, 340
 LABEL_COLOR = "#4f9aa3"
@@ -37,9 +38,9 @@ def short_date(iso_timestamp):
     return f"{int(day)} {MONTH_NAMES[int(month) - 1]}"
 
 
-def pixel_text(text, left, baseline, cap_height, color, anchor="start"):
-    glyphs = pixel_font["glyphs"]
-    pixel_size = cap_height / pixel_font["capHeight"]
+def pixel_text(font, text, left, baseline, cap_height, color, anchor="start"):
+    glyphs = font["glyphs"]
+    pixel_size = cap_height / font["capHeight"]
     lit_columns_by_row = {}
     cursor = 0
     for character in text:
@@ -63,6 +64,10 @@ def pixel_text(text, left, baseline, cap_height, color, anchor="start"):
             if column is not None:
                 run_start = previous = column
     return f'<path fill="{color}" d="{"".join(commands)}"/>'
+
+
+def label_text(text, left, baseline, cap_height, color, anchor="start"):
+    return pixel_text(label_font, text, left, baseline, cap_height, color, anchor)
 
 
 def hero_cells(number_text):
@@ -111,13 +116,13 @@ side_column_left = (hero_right_column + 3) * CELL
 chart_right = (CHART_LEFT_COLUMN + len(fortnights)) * CELL
 footer_baseline = (CHART_TOP_ROW + CHART_HEIGHT_ROWS) * CELL + 24
 type_layer = "".join([
-    pixel_text("contributions in the last year", content_left, 38, HEADING_CAP_HEIGHT, LABEL_COLOR),
-    pixel_text(f"{stats['weeks'][-1]:,}", side_column_left, 92, VALUE_CAP_HEIGHT, VALUE_COLOR),
-    pixel_text("this week", side_column_left, 112, LABEL_CAP_HEIGHT, LABEL_COLOR),
-    pixel_text(f"{stats['stars']:,}", side_column_left, 152, VALUE_CAP_HEIGHT, VALUE_COLOR),
-    pixel_text("stars", side_column_left, 172, LABEL_CAP_HEIGHT, LABEL_COLOR),
-    pixel_text("12 months ago", content_left, footer_baseline, FOOTER_CAP_HEIGHT, DIM_COLOR),
-    pixel_text(f"updated {short_date(stats['synced'])}", chart_right, footer_baseline, FOOTER_CAP_HEIGHT, DIM_COLOR, "end"),
+    label_text("contributions in the last year", content_left, 38, HEADING_CAP_HEIGHT, LABEL_COLOR),
+    pixel_text(value_font, f"{stats['weeks'][-1]:,}", side_column_left, 92, VALUE_CAP_HEIGHT, VALUE_COLOR),
+    label_text("this week", side_column_left, 112, LABEL_CAP_HEIGHT, LABEL_COLOR),
+    pixel_text(value_font, f"{stats['stars']:,}", side_column_left, 152, VALUE_CAP_HEIGHT, VALUE_COLOR),
+    label_text("stars", side_column_left, 172, LABEL_CAP_HEIGHT, LABEL_COLOR),
+    label_text("12 months ago", content_left, footer_baseline, FOOTER_CAP_HEIGHT, DIM_COLOR),
+    label_text(f"updated {short_date(stats['synced'])}", chart_right, footer_baseline, FOOTER_CAP_HEIGHT, DIM_COLOR, "end"),
 ])
 
 sweep_width = len(fortnights) * CELL
