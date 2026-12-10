@@ -59,8 +59,8 @@
   "stars": 277,
   "repos": 18,
   "last_push": {
-    "repo": "blossom",
-    "at": "2026-12-08T04:10:01Z"
+    "repo": "oxlint-plugin-cache-components",
+    "at": "2026-12-10T03:09:02Z"
   },
   "languages": [
     [
@@ -76,5 +76,5 @@
       8
     ]
   ],
-  "synced": "2026-12-09T21:19Z"
+  "synced": "2026-12-10T23:04Z"
 }
